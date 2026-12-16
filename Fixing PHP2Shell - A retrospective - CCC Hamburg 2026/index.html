@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+        <link rel="stylesheet" href="../reveal.js/dist/reset.css">
+        <link rel="stylesheet" href="../reveal.js/dist/reveal.css">
+        <link rel="stylesheet" href="../reveal.js/dist/theme/black.css">
+
+        <link rel="stylesheet" href="../reveal.js/plugin/highlight/atom-one-dark.css">
+
+        <title>Fixing PHP2Shell - A retrospective - 40C3</title>
+        <meta name="author" content="Volker Dusch">
+        <meta name="author" content="Nora Dossche">
+        <style>
+:root {
+    --r-heading-text-transform: none;
+}
+
+p {
+    text-align: left;
+}
+
+a {
+    font-size: 60%;
+}
+
+.reveal table.people th,
+.reveal table.people td {
+    text-align: center;
+}
+
+.reveal li {
+    text-align: left;
+    width: 100%;
+}
+
+.reveal ul {
+    text-align: left;
+    width: 100%;
+}
+
+/*noinspection CssUnusedSymbol*/
+pre.code-wrapper {
+    width: 100%;
+}
+
+.reveal pre code {
+    max-height: 500px;
+}
+
+.reveal blockquote {
+    width: 80%;
+    padding: 10px 30px;
+}
+
+.reveal .side-text blockquote {
+    width: 100%;
+    box-sizing: border-box;
+}
+        </style>
+    </head>
+    <body>
+        <div class="reveal">
+            <div class="slides">
+                <section data-markdown="slides.md"></section>
+            </div>
+        </div>
+
+        <script src="../reveal.js/dist/reveal.js"></script>
+        <script src="../reveal.js/plugin/notes/notes.js"></script>
+        <script src="../reveal.js/plugin/markdown/markdown.js"></script>
+        <script src="../reveal.js/plugin/highlight/highlight.js"></script>
+        <script>
+            // https://revealjs.com/initialization/
+            // https://revealjs.com/config/
+            Reveal.initialize({
+                hash: true,
+                controls: false,
+                slideNumber: 'c/t',
+                showSlideNumber: 'speaker',
+                totalTime: 45 * 60, // 15 minutes of the 60-minute slot are for setup and Q&A.
+                center: false,
+                pdfMaxPagesPerSlide: 1,
+                pdfSeparateFragments: false,
+                // https://revealjs.com/plugins/
+                plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ]
+            });
+        </script>
+    </body>
+</html>
