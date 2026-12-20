@@ -41,57 +41,33 @@ Thank you to Tideways for making this work possible. <!-- .element: class="fragm
 
 A programming language built for the web. Since 1995.
 
-- Empowering people to create on the web. <!-- .element: class="fragment" -->
-- A text editor, a shared host and an idea. <!-- .element: class="fragment" -->
-- A generation learned to programming by making things on the web <!-- .element: class="fragment" -->
+Empowering people to create.
 
----
+Alongside Perl, PHP enabled beginners to build things for the web and express themselves. <!-- .element: class="fragment" -->
 
-### Getting started with programming
-
-Alongside Perl, PHP enabled beginners to build things for the web and express themselves.
-
-- In recent years, more of this education is done by the Python and JavaScript communities <!-- .element: class="fragment" -->
-- The beginner mistakes moved along with them <!-- .element: class="fragment" -->
-- PHP and its ecosystem have grown up <!-- .element: class="fragment" -->
+In recent years, more of this education happens in the Python and JavaScript communities <!-- .element: class="fragment" -->
 
 ---
 
 ### PHP today - The language
 
-Community owned and driven<br/>Not beholden to any big corporation.
+Community owned and driven<br/>Not dependent on a corporation.
 
-Fast, memory safe, easily scalable. <!-- .element: class="fragment" -->
+Fast, memory safe, easily scalable, interpreted language. <!-- .element: class="fragment" -->
 
-Mature tooling for the whole software lifecycle. <!-- .element: class="fragment" -->
-
-Testing, debugging, profiling, static analysis, fuzzing. <!-- .element: class="fragment" -->
-
-A stable platform with an established ecosystem. <!-- .element: class="fragment" -->
+Mature tooling and ecosystem across the software lifecycle. <!-- .element: class="fragment" -->
 
 ---
 
 ### PHP today - Users
 
-Lots of profitable businesses.
+The "Personal Home Page" days are over
 
-Many free and open source applications, self-hosted.
+Wikipedia, CMS, Ecommerce, E-Learning, profitable businesses.
 
-A backbone of digital sovereignty.
+Self-hosted FOSS, a backbone of digital sovereignty. <!-- .element: class="fragment" -->
 
-Very similar to the Ruby community in many aspects.
-
----
-
-### PHP today - Examples
-
-- CMS: WordPress, Drupal, TYPO3 <!-- .element: class="fragment" -->
-- Shops: Shopware, Magento, PrestaShop, Sylius <!-- .element: class="fragment" -->
-- Learning platforms: Moodle, ILIAS <!-- .element: class="fragment" -->
-- Wikis: MediaWiki (Wikipedia) <!-- .element: class="fragment" -->
-- Time tracking: Kimai. <!-- .element: class="fragment" -->
-- Web analytics: Matomo. <!-- .element: class="fragment" -->
-- Frameworks for SaaS and APIs:<br>Symfony, Laravel, Yii, CakePHP, ... <!-- .element: class="fragment" -->
+Many similarities to the Ruby community. <!-- .element: class="fragment" -->
 
 ---
 
@@ -119,7 +95,7 @@ Argument #1 ($workers) must be of type int, string given
 
 ---
 
-### Security history
+### PHPs Security history
 
 **2012: CVE-2012-0830**<br/>
 RCE during request parameter processing.
@@ -144,55 +120,7 @@ We haven't had much practice. <!-- .element: class="fragment" -->
 
 ---
 
-# PHP2Shell
-
----
-
-## How did we get here?
-
-In March 2026, the Linux Foundation announced a grant to strengthen open source security.
-
-https://www.linuxfoundation.org/press/linux-foundation-announces-12.5-million-in-grant-funding-from-leading-organizations-to-advance-open-source-security
-
-> Alpha-Omega’s mission is to protect society by catalyzing sustainable security improvements across open source.
-
-https://alpha-omega.dev/
-
----
-
-### Ecosystem Security
-
-The grant funded the creation of the Ecosystem Security Team at The PHP Foundation.
-
-Our goal:<br>Support our open source maintainers.<br>Help secure PHP libraries and applications. <!-- .element: class="fragment" -->
-
-https://thephp.foundation/blog/2026/05/18/announcing-ecosystem-security-team/ <!-- .element: class="fragment" -->
-
----
-
-### Security Engineers in Residence
-
-<ul>
-<li class="fragment"><strong>Rapid response</strong><br/>Help in moments of urgency</li>
-<li class="fragment"><strong>Triage and disclosure</strong><br/>Report issues while respecting maintainer bandwidth</li>
-<li class="fragment"><strong>Cross-ecosystem collaboration</strong><br/>Build up open source resources across languages</li>
-<li class="fragment"><strong>Tooling</strong><br/>Ensure access to models and scanning budget</li>
-<li class="fragment"><strong>Storytelling</strong><br/>Provide reassurance and share learnings</li>
-</ul>
-
-https://seirs.dev/ <!-- .element: class="fragment" -->
-
----
-
-### The audit that found PHP2Shell
-
-Part of our ecosystem security work<br> is arranging audits for PHP projects.
-
-I reached out to Patch the Planet. <!-- .element: class="fragment" -->
-
-Calif got in touch, and we set up an audit. <!-- .element: class="fragment" -->
-
-Ryan at Calif, familiar with PHP, leveraging LLMs, begins his work. <!-- .element: class="fragment" -->
+# PHP2Shell discovery
 
 ---
 
@@ -221,20 +149,63 @@ Meanwhile: Tons of concrete work and things to fix from the audit and other repo
 
 ---
 
-### 2026 - Issue discovery
+### The rise of agentic security research
+
+2025 we saw a steep rise of low quality "slop" security reporting
+
+To help open source, in  March 2026 the Linux Foundation announced a grant to strengthen open source security
+
+https://www.linuxfoundation.org/press/linux-foundation-announces-12.5-million-in-grant-funding-from-leading-organizations-to-advance-open-source-security
+
+### The SEiRs program
+
+**Security Engineers in Residence**<br>supporting their communities
+
+> Alpha-Omega’s mission is to protect society by catalyzing sustainable security improvements across open source.
+
+Creation of the Ecosystem Security Team at the PHP Foundation
+
+https://alpha-omega.dev/
+
+https://seirs.dev/ <!-- .element: class="fragment" -->
+
+
+### SEiRs - Tasks
+
+<ul>
+<li class="fragment"><strong>Rapid response</strong><br/>Help in moments of urgency</li>
+<li class="fragment"><strong>Triage and disclosure</strong><br/>Report issues while respecting maintainer bandwidth</li>
+<li class="fragment"><strong>Cross-ecosystem collaboration</strong><br/>Build up open source resources across languages</li>
+<li class="fragment"><strong>Tooling</strong><br/>Ensure access to models and scanning budget</li>
+<li class="fragment"><strong>Storytelling</strong><br/>Provide reassurance and share learnings</li>
+</ul>
+
+---
+
+### The audit that found PHP2Shell
+
+Part of our ecosystem security work<br> is arranging audits for PHP projects.
+
+I reached out to Patch the Planet. <!-- .element: class="fragment" -->
+
+Calif got in touch, and we set up an audit. <!-- .element: class="fragment" -->
+
+Ryan at Calif, familiar with PHP, leveraging LLMs, begins his work. <!-- .element: class="fragment" -->
+
+---
+
+### Timeline
 
 <ul>
 <li class="fragment"><strong>July 30</strong><br/> Calif audits PHP under OpenAI's "Patch the Planet".</li>
 <li class="fragment"><strong>August 11</strong><br /> Calif reports an unconditional RCE.</li>
 <li class="fragment">OpenAI shares more related findings. Triage begins.</li>
-<li class="fragment"><strong>August 14</strong><br/> Calif shares the exploit with the php-src security team.</li>
 <li class="fragment"><strong>August 24</strong><br/>Wiz reports new vectors to the same underlying issue.</li>
-<li class="fragment"><strong>September 18</strong><br/>OpenAI reports further attack vectors.</li>
 </ul>
 
 ---
 
-<!-- Nora: add slides here. -->
+<!-- Todo: Nora: add slides here. -->
 
 ## Inside PHP2Shell
 
@@ -248,9 +219,7 @@ Weeks of focused work. <!-- .element: class="fragment" -->
 
 All funded by The PHP Foundation. <!-- .element: class="fragment" -->
 
-Volker worked on coordination and with agentic testing. <!-- .element: class="fragment" -->
-
-<!-- TODO -->
+Volker worked on coordination and agentic testing. <!-- .element: class="fragment" -->
 
 ---
 
@@ -316,24 +285,6 @@ The people using AI to find the bugs didn't use it to talk to each other or to m
 
 ---
 
-### Informing governments
-
-_We_ informed CISA, ENISA and others ahead of time.
-
-They passed information to national CERTs & partners.
-
-https://www.cisa.gov/news-events/alerts/2026/10/21/critical-vulnerabilities-php-require-immediate-patching
-
-https://enisa.europa.eu/news/joint-statement-on-critical-php-vulnerabilities
-
----
-
-### Coordinated public warnings
-
-> ENISA: "Where immediate remediation is not feasible, consider isolating exposed applications from public networks until fixes can be applied."
-
----
-
 ### Informing distros
 
 Distributions and LTS vendors received the patches in advance, and we helped with backports and testing.
@@ -385,6 +336,18 @@ Looking for in-the-wild exploitation attempts. <!-- .element: class="fragment" -
 
 ---
 
+### Cybersecurity Agencies
+
+_We_ informed CISA, ENISA and others ahead of time.
+
+> ENISA: "Where immediate remediation is not feasible, consider isolating exposed applications from public networks until fixes can be applied."
+
+https://www.cisa.gov/news-events/alerts/2026/10/21/critical-vulnerabilities-php-require-immediate-patching
+
+https://enisa.europa.eu/news/joint-statement-on-critical-php-vulnerabilities
+
+---
+
 ### Prepared for a potential leak
 
 With more people in the loop, a leak was more likely. 
@@ -421,7 +384,7 @@ So we prepared.
 
 Release <!-- .element: style="text-align: center" -->
 
-<blockquote class="fragment">Through the work up to that point we were well prepared, had time to coordinate and the opportunity to protect users.</blockquote>
+<blockquote class="fragment">Through the work up to that point we were well-prepared, had time to coordinate and the opportunity to protect users.</blockquote>
 
 ---
 
@@ -545,7 +508,9 @@ Lots of support from other language communities. Anyone calling this wave a loca
 
 ---
 
-### What's different now
+### Security in 2026
+
+Report quality has improved a lot
 
 Finding issues at scale takes less effort now.<br/>Human insight helps in steering. <!-- .element: class="fragment" -->
 
@@ -559,11 +524,15 @@ Finding issues is easier than fixing them. <!-- .element: class="fragment" -->
 
 ---
 
-## Now every day is patch day
+## Every day is patch day
+
+The last months featured daily security news across the industry
+
+https://alpha-omega.dev/blog/that-was-quite-the-week/
 
 ---
 
-### Highlights around PHP2Shell
+### News surrounding PHP2Shell
 
 Linux CVE-2026-98432
 
@@ -571,7 +540,7 @@ Linux CVE-2026-98432
 
 ---
 
-### Highlights around PHP2Shell
+### News surrounding PHP2Shell
 
 eMudhra
 
@@ -644,51 +613,41 @@ https://alpha-omega.dev/blog/case-study-how-phps-security-engineer-in-residence-
 
 ## Moving forward
 
----
-
-### Open source projects
-
-<ul>
-<li class="fragment"><strong>Be prepared</strong><br/>Fully automate your release process</li>
-<li class="fragment"><strong>Get audits/scans proactively</strong><br/>Nobody cares more about your project than you</li>
-<li class="fragment"><strong>Inform your users</strong><br/>Help people update what matters</li>
-</ul>
-
-A guide the Foundation prepared: <!-- .element: class="fragment" -->
-
-https://thephp.foundation/blog/2026/08/19/so-you-received-a-security-report-now-what/ <!-- .element: class="fragment" -->
-
----
-
-### Organizations
-
-Everyone is fixing things at the moment.
-
-Know your infrastructure and patch. Regularly.
-
-Not only when things are in the news. <!-- .element: class="fragment" -->
-
-- OS: unattended-upgrades or a rebuild pipeline. <!-- .element: class="fragment" -->
-- Containers: Pull updated base images, rebuild your application images, and redeploy. <!-- .element: class="fragment" -->
-- Languages: Stay on supported versions. <!-- .element: class="fragment" -->
-- Libraries and frameworks: Get on supported versions. <!-- .element: class="fragment" -->
-- Not every fix is announced: Update regularly. <!-- .element: class="fragment" -->
+This too shall pass
 
 ---
 
 ### Support your Ecosystem(s)
 
-Why funding matters
+Getting reports is cheap. Getting help is hard.
+
+Funding matters
 
 https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/
 
 ---
 
-## Takeaways
+### Open source projects
+
+Preparation in open source
+
+<ul>
+<li class="fragment"><strong>Calm remediation</strong><br/>Fully automate your release process</li>
+<li class="fragment"><strong>Get audits/scans proactively</strong><br/>Nobody cares more about your project than you</li>
+<li class="fragment"><strong>Inform your users</strong><br/>Help people update what matters</li>
+</ul>
+
+https://thephp.foundation/blog/2026/08/19/so-you-received-a-security-report-now-what/ <!-- .element: class="fragment" -->
+
+https://alpha-omega.dev/blog/so-you-got-your-first-ghsa-dont-panic/ <!-- .element: class="fragment" -->
+
+---
+
+## Takeaways for organizations
 
 Infrastructure management isn't optional anymore. \#justPatch <!-- .element: class="fragment" -->
 
-AI doesn't write secure code by default.<br/>Rewrites won't absolve you from caring. <!-- .element: class="fragment" -->
+AI doesn't produce secure code by default.<br/>Rewrites won't absolve you from caring. <!-- .element: class="fragment" -->
 
 Open Source is still winning.<br>
 All AI builds on top of it, and with it. <!-- .element: class="fragment" -->
@@ -713,13 +672,12 @@ Talk to me today!
 
 Reach out later: **volker@thephp.foundation**
 
-Discord: #ecosystem-security@phpc
-
-Invite: https://discord.com/invite/RYajXKxuuK
+Not PHP related?<br>Check https://www.seirs.dev
 
 </div>
 <img src="edorian_speakerdeck_qr_logo.png" style="width: 300px; flex-shrink: 0;" alt="QR code for https://speakerdeck.com/edorian">
 </div>
+
 <!-- References / Articles to read for context:
 
 PHP2Shell
