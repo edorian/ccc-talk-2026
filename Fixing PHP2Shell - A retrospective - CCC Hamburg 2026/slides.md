@@ -53,17 +53,17 @@ In recent years, more of this education happens in the Python and JavaScript com
 
 Community-owned and community-driven.<br/>Not dependent on a corporation.
 
-A fast, memory-safe, easily scalable interpreted language. <!-- .element: class="fragment" -->
+A fast, memory-safe, dynamically typed,<br>easily scalable interpreted language. <!-- .element: class="fragment" -->
 
-Mature tooling and ecosystem across the software lifecycle. <!-- .element: class="fragment" -->
+Mature tooling and ecosystem<br>for the full software lifecycle. <!-- .element: class="fragment" -->
 
 ---
 
 ### PHP today - Users
 
-The "Personal Home Page" days are over.
+Wikipedia, CMSs, e-commerce, e-learning, ...
 
-Wikipedia, CMSs, e-commerce, e-learning, profitable businesses.
+Profitable businesses.
 
 Self-hosted FOSS, a backbone of digital sovereignty. <!-- .element: class="fragment" -->
 
@@ -73,7 +73,7 @@ Many similarities to the Ruby community. <!-- .element: class="fragment" -->
 
 ### Modern PHP
 
-OOP mirroring Java's object model.
+OOP similar to Java's object model.
 
 Static analysis before deployment.<br>Types enforced at runtime.
 
@@ -86,7 +86,7 @@ final readonly class PoolConfig {
 $config = new PoolConfig(workers: 4); // OK
 
 $input = json_decode('{"workers":"many"}', associative: true);
-$config = new PoolConfig($input['workers']); // TypeError
+$config = new PoolConfig($input['workers']); // TypeError Exception
 ```
 
 ```text
@@ -151,7 +151,7 @@ Meanwhile: Tons of concrete work and things to fix from the audit and other repo
 
 ### The rise of agentic security research
 
-In 2025 we saw a steep rise of low-quality "slop" security reporting
+In 2025, we saw a steep rise of low-quality "slop" security reporting
 
 To help open source, in  March 2026 the Linux Foundation announced a grant to strengthen open source security
 
@@ -165,11 +165,9 @@ https://www.linuxfoundation.org/press/linux-foundation-announces-12.5-million-in
 
 > Alpha-Omega’s mission is to protect society by catalyzing sustainable security improvements across open source.
 
-Creation of the Ecosystem Security Team at the PHP Foundation
+Creation of the Ecosystem Security Team<br> at the PHP Foundation
 
-https://alpha-omega.dev/
-
-https://seirs.dev/ <!-- .element: class="fragment" -->
+https://alpha-omega.dev/ - https://seirs.dev/ 
 
 ---
 
@@ -193,7 +191,7 @@ I reached out to Patch the Planet. <!-- .element: class="fragment" -->
 
 Calif got in touch, and we set up an audit. <!-- .element: class="fragment" -->
 
-Ryan at Calif, familiar with PHP, leveraging LLMs, begins his work. <!-- .element: class="fragment" -->
+Ryan at Calif, familiar with PHP, leveraging LLMs, begins his audit work. <!-- .element: class="fragment" -->
 
 ---
 
@@ -210,7 +208,7 @@ Ryan at Calif, familiar with PHP, leveraging LLMs, begins his work. <!-- .elemen
 
 ## Inside PHP2Shell
 
-From `longjmp()` to RCE <!-- .element: style="text-align: center" -->
+<div style="text-align: center">From `longjmp()` to RCE</div>
 
 Nora Dossche <!-- .element: style="text-align: center" -->
 
@@ -1171,7 +1169,7 @@ Finding issues is easier than fixing them. <!-- .element: class="fragment" -->
 
 ## Every day is patch day
 
-The last months featured daily security news across the industry
+The last months featured daily security news<br>across the industry
 
 https://alpha-omega.dev/blog/that-was-quite-the-week/
 
@@ -1239,7 +1237,7 @@ https://www.php.net/ChangeLog-8.php#8.5.13
 
 ### Dealing with the reports
 
-TAMIS: security report deduplication<br>by Alexandre Daubois
+Tamis: security report deduplication<br>by Alexandre Daubois
 
 - Group duplicates and check claimed code paths <!-- .element: class="fragment" -->
 - Give maintainers evidence to make a decision <!-- .element: class="fragment" -->
@@ -1258,15 +1256,17 @@ https://alpha-omega.dev/blog/case-study-how-phps-security-engineer-in-residence-
 
 ## Moving forward
 
-This too shall pass
+This too shall pass <!-- .element: style="text-align: center" -->
 
 ---
 
 ### Support your Ecosystem(s)
 
-Getting reports is cheap. Getting help is hard.
+Getting reports is cheap.
 
-Funding matters
+Getting help is hard.
+
+Funding matters.
 
 https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/
 
