@@ -16,7 +16,7 @@ Nora Dossche <!-- .element: style="text-align: center" -->
 
 Nora <!-- .element: class="fragment" -->
 
-- PhD student at Ghent University in SAST <!-- .element: class="fragment" -->
+- PhD student at Ghent University, working on SAST <!-- .element: class="fragment" -->
 - Volunteer PHP core maintainer <!-- .element: class="fragment" -->
 
 Volker <!-- .element: class="fragment" -->
@@ -45,15 +45,15 @@ Empowering people to create.
 
 Alongside Perl, PHP enabled beginners to build things for the web and express themselves. <!-- .element: class="fragment" -->
 
-In recent years, more of this education happens in the Python and JavaScript communities <!-- .element: class="fragment" -->
+In recent years, more of this education happens in the Python and JavaScript communities. <!-- .element: class="fragment" -->
 
 ---
 
 ### PHP today - The language
 
-Community owned and driven<br/>Not dependent on a corporation.
+Community-owned and community-driven.<br/>Not dependent on a corporation.
 
-Fast, memory safe, easily scalable, interpreted language. <!-- .element: class="fragment" -->
+A fast, memory-safe, easily scalable interpreted language. <!-- .element: class="fragment" -->
 
 Mature tooling and ecosystem across the software lifecycle. <!-- .element: class="fragment" -->
 
@@ -61,9 +61,9 @@ Mature tooling and ecosystem across the software lifecycle. <!-- .element: class
 
 ### PHP today - Users
 
-The "Personal Home Page" days are over
+The "Personal Home Page" days are over.
 
-Wikipedia, CMS, Ecommerce, E-Learning, profitable businesses.
+Wikipedia, CMSs, e-commerce, e-learning, profitable businesses.
 
 Self-hosted FOSS, a backbone of digital sovereignty. <!-- .element: class="fragment" -->
 
@@ -95,7 +95,7 @@ Argument #1 ($workers) must be of type int, string given
 
 ---
 
-### PHPs Security history
+### PHP's security history
 
 **2012: CVE-2012-0830**<br/>
 RCE during request parameter processing.
@@ -994,7 +994,7 @@ https://enisa.europa.eu/news/joint-statement-on-critical-php-vulnerabilities
 
 ### Prepared for a potential leak
 
-With more people in the loop, a leak was more likely. 
+With more people in the loop, a leak was more likely.
 
 So we prepared.
 
@@ -1054,7 +1054,7 @@ Have background calls with journalists. Tell our story. <!-- .element: class="fr
 
 Approve quotes. Help them get the facts right. <!-- .element: class="fragment" -->
 
-People are always looking for a human angle for the story. Give them a genuine one. Tell your story. <!-- .element: class="fragment" -->
+People are always looking for a human angle on the story. Give them a genuine one. Tell your story. <!-- .element: class="fragment" -->
 
 Everything else is up to them. We can't control what people will make of it. Just be truthful. <!-- .element: class="fragment" -->
 
@@ -1154,7 +1154,7 @@ Lots of support from other language communities. Anyone calling this wave a loca
 
 ### Security in 2026
 
-Report quality has improved a lot
+Report quality has improved a lot.
 
 Finding issues at scale takes less effort now.<br/>Human insight helps in steering. <!-- .element: class="fragment" -->
 
@@ -1196,7 +1196,7 @@ https://scotthelme.co.uk/eight-bits-of-trust-emudhras-ca-keys-cracked-in-millise
 
 ## And now everyone together!
 
-Node CVE-2026-111497, Python, .NET, ...
+Node.js CVE-2026-111497, Python, .NET, ...
 
 > Out-of-bounds write in the Brotli decoder. Remote code execution.
 
@@ -1206,7 +1206,7 @@ Node CVE-2026-111497, Python, .NET, ...
 
 OpenSSH x musl: CVE-2026-123158 - https://sshhole.com
 
-Password longer than 256 bytes considered valid
+Passwords longer than 256 bytes considered valid
 
 > <small>We consider the root cause of this bug to be outside sshd</small>
 
