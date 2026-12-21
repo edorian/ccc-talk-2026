@@ -157,6 +157,8 @@ To help open source, in  March 2026 the Linux Foundation announced a grant to st
 
 https://www.linuxfoundation.org/press/linux-foundation-announces-12.5-million-in-grant-funding-from-leading-organizations-to-advance-open-source-security
 
+---
+
 ### The SEiRs program
 
 **Security Engineers in Residence**<br>supporting their communities
