@@ -1,0 +1,36 @@
+/* Diagram styles for Nora's slides. */
+.reveal svg.nd { width: 100%; height: auto; display: block; margin: 0 auto; }
+
+.nd text { fill: #fff; font-size: 30px; dominant-baseline: central; text-anchor: middle; }
+.nd .l { text-anchor: start; }
+.nd .r { text-anchor: end; }
+.nd .b { font-weight: 700; }
+.nd .mono { font-family: var(--r-code-font, monospace); }
+.nd .sm { font-size: 24px; }
+.nd .big { font-size: 40px; }
+.nd .cap { fill: #8892BF; font-size: 28px; }
+.nd .hot-t { fill: #FF9B54; }
+.nd .dark-t { fill: #191919; font-weight: 700; }
+.nd .dim-t { fill: #777; }
+
+.nd .box { fill: #4F5B93; stroke: #8892BF; stroke-width: 3; }
+.nd .band { fill: none; stroke: #4F5B93; stroke-width: 4; }
+.nd .group { fill: none; stroke: #8892BF; stroke-width: 3; stroke-dasharray: 10 8; }
+.nd .hl { fill: none; stroke: #FF9B54; stroke-width: 6; }
+.nd .cell { fill: #222; stroke: #4F5B93; stroke-width: 3; }
+.nd .used { fill: #8892BF; stroke: #8892BF; stroke-width: 3; }
+.nd .freed { fill: #8892BF; fill-opacity: 0.18; stroke: #8892BF; stroke-width: 3; stroke-dasharray: 8 6; }
+.nd .hot { fill: #FF9B54; stroke: #FF9B54; stroke-width: 3; }
+.nd .dim { fill: #191919; opacity: 0.75; }
+.nd .codebg { fill: #111; stroke: #333; stroke-width: 2; }
+.nd .codehl { fill: #FF9B54; fill-opacity: 0.25; }
+
+.nd .line { fill: none; stroke: #8892BF; stroke-width: 6; }
+.nd .line.hot-l { stroke: #FF9B54; }
+.nd .fat { stroke-width: 10; }
+.nd .stale { fill: #FF9B54; fill-opacity: 0.3; stroke: #FF9B54; stroke-width: 3; stroke-dasharray: 8 6; }
+.nd .zoom { fill: none; stroke: #8892BF; stroke-width: 3; stroke-dasharray: 8 6; }
+.nd .card { fill: #191919; stroke: #4F5B93; stroke-width: 5; }
+.nd text { white-space: pre; }
+.nd .md { font-size: 28px; }
+.nd .pill { fill: #191919; }

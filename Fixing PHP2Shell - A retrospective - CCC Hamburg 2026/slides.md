@@ -205,11 +205,665 @@ Ryan at Calif, familiar with PHP, leveraging LLMs, begins his work. <!-- .elemen
 
 ---
 
-<!-- Todo: Nora: add slides here. -->
-
 ## Inside PHP2Shell
 
+From `longjmp()` to RCE <!-- .element: style="text-align: center" -->
+
 Nora Dossche <!-- .element: style="text-align: center" -->
+
+---
+
+### The PHP lifecycle
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="PHP worker lifecycle: globals outlive requests, the request heap is reused, and memory_limit caps how much of it one request may use">
+  <text class="cap l" x="30" y="22">one PHP worker (process or thread)</text>
+  <rect class="box" x="30" y="60" width="170" height="120" rx="14"/>
+  <text x="115" y="102">startup</text>
+  <text class="mono sm" x="115" y="145">MINIT</text>
+  <rect class="group" x="230" y="50" width="500" height="140" rx="20"/>
+  <rect class="box" x="245" y="70" width="145" height="100" rx="12"/>
+  <text x="317" y="102">start</text><text class="mono sm" x="317" y="142">RINIT</text>
+  <rect class="box" x="407" y="70" width="145" height="100" rx="12"/>
+  <text x="479" y="102">run</text><text class="mono sm" x="479" y="142">script</text>
+  <rect class="box" x="569" y="70" width="145" height="100" rx="12"/>
+  <text x="641" y="102">end</text><text class="mono sm" x="641" y="142">RSHUTDOWN</text>
+  <text class="cap" x="480" y="218">request 1</text>
+  <rect class="group" x="760" y="50" width="500" height="140" rx="20"/>
+  <rect class="box" x="775" y="70" width="145" height="100" rx="12"/>
+  <text x="847" y="102">start</text><text class="mono sm" x="847" y="142">RINIT</text>
+  <rect class="box" x="937" y="70" width="145" height="100" rx="12"/>
+  <text x="1009" y="102">run</text><text class="mono sm" x="1009" y="142">script</text>
+  <rect class="box" x="1099" y="70" width="145" height="100" rx="12"/>
+  <text x="1171" y="102">end</text><text class="mono sm" x="1171" y="142">RSHUTDOWN</text>
+  <text class="cap" x="1010" y="218">request 2</text>
+  <text class="big" x="1305" y="120">…</text>
+  <rect class="box" x="1350" y="60" width="220" height="120" rx="14"/>
+  <text x="1460" y="102">shutdown</text>
+  <text class="mono sm" x="1460" y="145">MSHUTDOWN</text>
+  <g class="fragment" data-fragment-index="1">
+    <rect class="band" x="30" y="250" width="1540" height="150" rx="24"/>
+    <text class="cap l" x="55" y="282">globals: live as long as the worker</text>
+    <rect class="box" x="60" y="315" width="320" height="65" rx="12"/>
+    <text x="220" y="347"><tspan class="mono">EG(…)</tspan> engine</text>
+    <rect class="box" x="420" y="315" width="320" height="65" rx="12"/>
+    <text x="580" y="347"><tspan class="mono">PG(…)</tspan> runtime</text>
+    <rect class="box" x="780" y="315" width="320" height="65" rx="12"/>
+    <text x="940" y="347"><tspan class="mono">SG(…)</tspan> server</text>
+    <rect class="box" x="1140" y="315" width="320" height="65" rx="12"/>
+    <text x="1300" y="347"><tspan class="mono">PS(id)</tspan> session</text>
+  </g>
+  <g class="fragment" data-fragment-index="2">
+    <rect class="band" x="30" y="450" width="1540" height="235" rx="24"/>
+    <text class="cap l" x="55" y="482">request heap: <tspan class="mono">emalloc()</tspan></text>
+    <rect class="cell" x="90"   y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="194"  y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="298"  y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="402"  y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="506"  y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="610"  y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="714"  y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="818"  y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="922"  y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="1026" y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="1130" y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="1234" y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="1338" y="520" width="90" height="90" rx="10"/>
+    <rect class="cell" x="1442" y="520" width="90" height="90" rx="10"/>
+    <text class="cap" x="800" y="650">freed in bulk when the request ends · reused by the next one · not zeroed</text>
+  </g>
+  <g class="fragment" data-fragment-index="3">
+    <rect class="used" x="90" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="194" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="298" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="402" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="506" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="610" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="714" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="818" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="922" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="1026" y="520" width="90" height="90" rx="10"/>
+    <rect class="used" x="1130" y="520" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1234" y="520" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1338" y="520" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1442" y="520" width="90" height="90" rx="10"/>
+    <path class="line hot-l" d="M1227,505 L1227,625" stroke-dasharray="10 8"/>
+    <text class="mono sm hot-t" x="1227" y="490">memory_limit</text>
+  </g>
+</svg>
+
+---
+
+### Running out of memory
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="OOM: emalloc fails, zend_bailout longjmps back to zend_try, skipping all frames in between">
+  <defs>
+    <marker id="nd-oom-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8892BF"/></marker>
+    <marker id="nd-oom-ah-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF9B54"/></marker>
+  </defs>
+  <text class="cap l" x="60" y="30">call stack</text>
+  <rect class="box" x="60" y="70" width="760" height="80" rx="12"/>
+  <text class="l" x="85" y="110">request startup</text>
+  <text class="mono sm r" x="800" y="110">zend_try { /* setjmp() */</text>
+  <g class="fragment" data-fragment-index="1">
+    <rect class="box" x="110" y="170" width="760" height="80" rx="12"/>
+    <text class="l" x="135" y="210">parse request body</text>
+    <text class="mono sm r" x="850" y="210">rfc1867_post_handler()</text>
+  </g>
+  <g class="fragment" data-fragment-index="2">
+    <rect class="box" x="160" y="270" width="760" height="80" rx="12"/>
+    <text class="l" x="185" y="310">register variable</text>
+    <text class="mono sm r" x="900" y="310">php_register_variable_ex()</text>
+  </g>
+  <g class="fragment" data-fragment-index="3">
+    <rect class="box" x="210" y="370" width="760" height="80" rx="12"/>
+    <text class="l" x="235" y="410">insert into array</text>
+    <text class="mono sm r" x="950" y="410">zend_hash_update()</text>
+  </g>
+  <g class="fragment" data-fragment-index="4">
+    <rect class="box" x="260" y="470" width="760" height="80" rx="12"/>
+    <text class="l" x="285" y="510">allocate</text>
+    <text class="mono sm r" x="1000" y="510">emalloc()</text>
+  </g>
+  <g class="fragment" data-fragment-index="5">
+    <rect class="hl" x="260" y="470" width="760" height="80" rx="12"/>
+    <path class="line hot-l" d="M1020,510 L1092,510" marker-end="url(#nd-oom-ah-hot)"/>
+    <text class="hot-t sm" x="1310" y="440">memory_limit exceeded</text>
+    <rect class="box" x="1100" y="470" width="420" height="80" rx="12"/>
+    <text class="mono sm" x="1310" y="510">zend_error(E_ERROR, …)</text>
+  </g>
+  <g class="fragment" data-fragment-index="6">
+    <path class="line" d="M1310,550 L1310,612" marker-end="url(#nd-oom-ah)"/>
+    <rect class="box" x="1100" y="620" width="420" height="80" rx="12"/>
+    <text class="mono sm" x="1310" y="660">zend_bailout()</text>
+  </g>
+  <g class="fragment" data-fragment-index="7">
+    <path class="line hot-l fat" d="M1520,660 C1620,350 1350,60 832,105" marker-end="url(#nd-oom-ah-hot)"/>
+    <text class="hot-t b mono big" x="1230" y="230">longjmp()</text>
+    <rect class="hl" x="60" y="70" width="760" height="80" rx="12"/>
+  </g>
+  <g class="fragment" data-fragment-index="8">
+    <rect class="dim" x="105" y="165" width="920" height="390"/>
+    <text class="hot-t b l" x="1000" y="330">✗ never finish</text>
+  </g>
+  <g class="fragment" data-fragment-index="9">
+    <rect class="box" x="60" y="600" width="960" height="150" rx="14"/>
+    <rect class="hl" x="60" y="600" width="960" height="150" rx="14"/>
+    <text class="b" x="540" y="645">request shutdown</text>
+    <text class="sm" x="540" y="705">destroys everything reachable, including half-built state</text>
+  </g>
+</svg>
+
+---
+
+### Interrupted halfway
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="A packed array is extended to 8 slots and nNumUsed is set up front; OOM while filling slot 5 leaves slots 5 to 7 holding leftover heap bytes, which shutdown destroys as zvals">
+  <defs>
+    <marker id="nd-ht-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8892BF"/></marker>
+  </defs>
+  <rect class="box" x="60" y="60" width="280" height="190" rx="14"/>
+  <text class="b" x="200" y="100">packed array</text>
+  <g class="fragment fade-out" data-fragment-index="1"><text class="mono sm" x="200" y="160">nTableSize = 4</text></g>
+  <g class="fragment" data-fragment-index="1"><text class="mono sm" x="200" y="160">nTableSize = 8</text></g>
+  <g class="fragment fade-out" data-fragment-index="2"><text class="mono sm" x="200" y="205">nNumUsed = 4</text></g>
+  <g class="fragment" data-fragment-index="2"><text class="mono sm hot-t" x="200" y="205">nNumUsed = 8</text></g>
+  <path class="line" d="M340,155 L490,155" marker-end="url(#nd-ht-ah)"/>
+  <text class="cap mono" style="font-size:24px" x="413" y="125">arPacked</text>
+  <rect class="used" x="500" y="100" width="120" height="110" rx="12"/><text class="dark-t mono" x="560" y="155">zval</text>
+    <rect class="used" x="632" y="100" width="120" height="110" rx="12"/><text class="dark-t mono" x="692" y="155">zval</text>
+    <rect class="used" x="764" y="100" width="120" height="110" rx="12"/><text class="dark-t mono" x="824" y="155">zval</text>
+    <rect class="used" x="896" y="100" width="120" height="110" rx="12"/><text class="dark-t mono" x="956" y="155">zval</text>
+  <g class="fragment" data-fragment-index="1">
+    <rect class="cell" x="1028" y="100" width="120" height="110" rx="12"/><text class="dim-t mono" x="1088" y="155">?</text>
+    <rect class="cell" x="1160" y="100" width="120" height="110" rx="12"/><text class="dim-t mono" x="1220" y="155">?</text>
+    <rect class="cell" x="1292" y="100" width="120" height="110" rx="12"/><text class="dim-t mono" x="1352" y="155">?</text>
+    <rect class="cell" x="1424" y="100" width="120" height="110" rx="12"/><text class="dim-t mono" x="1484" y="155">?</text>
+    <rect class="group" x="492" y="90" width="1060" height="130" rx="16"/>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="1"><text class="cap" x="1022" y="255">grown to 8 slots: new memory, not zeroed</text></g>
+  <g class="fragment current-visible" data-fragment-index="2"><text class="hot-t" x="1022" y="255">all 8 claimed before they are written</text></g>
+  <g class="fragment" data-fragment-index="3">
+    <rect class="used" x="1028" y="100" width="120" height="110" rx="12"/><text class="dark-t mono" x="1088" y="155">str</text>
+    <rect class="hl" x="1160" y="100" width="120" height="110" rx="12"/>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="3"><text class="hot-t b" x="1022" y="255">slot 4 filled · OOM while allocating for slot 5: <tspan class="mono">longjmp()</tspan></text></g>
+  <g class="fragment current-visible" data-fragment-index="4"><text class="hot-t" x="1022" y="255">request shutdown destroys all <tspan class="mono">nNumUsed</tspan> slots</text></g>
+  <g class="fragment" data-fragment-index="5">
+    <rect class="stale" x="1160" y="100" width="120" height="110" rx="12"/>
+    <rect class="stale" x="1292" y="100" width="120" height="110" rx="12"/>
+    <rect class="stale" x="1424" y="100" width="120" height="110" rx="12"/>
+    <rect class="hot" x="1160" y="100" width="120" height="110" rx="12"/><text class="dark-t mono" x="1220" y="155">???</text>
+    <text class="hot-t b" x="1022" y="255">slots 5–7: leftover heap bytes, read as zvals</text>
+  </g>
+  <rect class="codebg" x="60" y="300" width="1480" height="255" rx="14"/>
+  <g class="fragment current-visible" data-fragment-index="1"><rect class="codehl" x="70" y="318" width="1460" height="44" rx="6"/></g>
+  <g class="fragment current-visible" data-fragment-index="2"><rect class="codehl" x="70" y="364" width="1460" height="44" rx="6"/></g>
+  <g class="fragment current-visible" data-fragment-index="3"><rect class="codehl" x="70" y="456" width="1460" height="44" rx="6"/></g>
+  <text class="mono l" x="90" y="340">zend_hash_extend(ht, 8, /* packed */ true);</text>
+  <text class="mono l cap" x="1000" y="340">// 8 slots, not zeroed</text>
+  <text class="mono l" x="90" y="386">ht-&gt;nNumUsed = 8;</text>
+  <text class="mono l cap" x="1000" y="386">// claim them up front</text>
+  <text class="mono l" x="90" y="432">for (i = 4; i &lt; 8; i++) {</text>
+  <text class="mono l" x="90" y="478">    zend_string *s = zend_string_alloc(len, 0);</text>
+  <text class="mono l cap" x="1000" y="478">// emalloc: OOM at i = 5</text>
+  <text class="mono l" x="90" y="524">    ZVAL_STR(&amp;ht-&gt;arPacked[i], s); }</text>
+  <text class="cap sm r" x="1520" y="524">simplified</text>
+  <g class="fragment" data-fragment-index="4">
+    <text class="cap sm l" x="60" y="590">later: request shutdown</text>
+    <rect class="codebg" x="60" y="615" width="1480" height="140" rx="14"/>
+    <text class="mono l" x="90" y="657">for (i = 0; i &lt; ht-&gt;nNumUsed; i++)</text>
+    <text class="mono l cap" x="1000" y="657">// trusts nNumUsed = 8</text>
+    <text class="mono l" x="90" y="705">    zval_ptr_dtor(&amp;ht-&gt;arPacked[i]);</text>
+    <text class="mono l cap" x="1000" y="705">// i = 5: leftover bytes</text>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="4"><rect class="codehl" x="70" y="635" width="1460" height="44" rx="6"/></g>
+  <g class="fragment" data-fragment-index="5"><rect class="codehl" x="70" y="683" width="1460" height="44" rx="6"/></g>
+</svg>
+
+---
+
+### Heap spraying
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="Attacker fills the heap, the request ends and the memory is freed without being zeroed, the next request's grown array reuses it, and the never-written slots hold a fake zval">
+  <rect class="band" x="30" y="20" width="1540" height="270" rx="24"/>
+  <text class="cap l" x="55" y="50">request heap: <tspan class="mono">emalloc()</tspan></text>
+  <rect class="cell" x="90" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="194" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="298" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="402" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="506" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="610" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="714" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="818" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="922" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="1026" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="1130" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="1234" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="1338" y="85" width="90" height="90" rx="10"/>
+  <rect class="cell" x="1442" y="85" width="90" height="90" rx="10"/>
+  <g class="fragment" data-fragment-index="1">
+    <rect class="hot" x="194" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="298" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="402" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="506" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="610" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="714" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="818" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="922" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="1026" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="1130" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="1234" y="85" width="90" height="90" rx="10"/>
+    <rect class="hot" x="1338" y="85" width="90" height="90" rx="10"/>
+    <rect class="pill" x="201" y="112" width="180" height="36" rx="18"/><text class="hot-t b sm" x="291" y="130">attacker data</text>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="1"><text class="cap" x="800" y="235">request body: attacker-chosen bytes all over the heap</text></g>
+  <g class="fragment" data-fragment-index="2">
+    <rect x="187" y="80" width="1248" height="100" fill="#191919"/>
+    <rect class="stale" x="194" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="298" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="402" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="506" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="610" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="714" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="818" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="922" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1026" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1130" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1234" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1338" y="85" width="90" height="90" rx="10"/>
+    <rect class="pill" x="201" y="112" width="180" height="36" rx="18"/><text class="hot-t b sm" x="291" y="130">freed</text>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="2"><text class="cap" x="800" y="235">request ends: freed in bulk, bytes left as they were</text></g>
+  <g class="fragment" data-fragment-index="3">
+    <rect x="395" y="80" width="830" height="100" fill="#191919"/>
+    <rect class="used" x="402" y="85" width="90" height="90" rx="10"/><text class="dark-t mono sm" x="447" y="130">zval</text>
+    <rect class="used" x="506" y="85" width="90" height="90" rx="10"/><text class="dark-t mono sm" x="551" y="130">zval</text>
+    <rect class="used" x="610" y="85" width="90" height="90" rx="10"/><text class="dark-t mono sm" x="655" y="130">zval</text>
+    <rect class="used" x="714" y="85" width="90" height="90" rx="10"/><text class="dark-t mono sm" x="759" y="130">zval</text>
+    <rect class="used" x="818" y="85" width="90" height="90" rx="10"/><text class="dark-t mono sm" x="863" y="130">zval</text>
+    <rect class="stale" x="922" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1026" y="85" width="90" height="90" rx="10"/>
+    <rect class="stale" x="1130" y="85" width="90" height="90" rx="10"/>
+    <rect class="group" x="394" y="75" width="830" height="110" rx="14"/>
+    <text class="cap sm" x="809" y="50"><tspan class="mono">arPacked</tspan>: 8 slots, reuses that memory</text>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="3"><text class="cap" x="800" y="235">next request: its grown array lands on that memory · slots 0–4 written</text></g>
+  <g class="fragment" data-fragment-index="4">
+    <rect class="hl" x="914" y="75" width="314" height="110" rx="14" stroke-dasharray="12 8"/>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="4"><text class="cap" x="800" y="235">slots 5–7, never written: still the attacker's bytes</text></g>
+  <g class="fragment" data-fragment-index="5">
+    <rect class="hl" x="922" y="85" width="90" height="90" rx="10"/>
+    <path class="zoom" d="M922,180 L160,420"/>
+    <path class="zoom" d="M1012,180 L1440,420"/>
+    <text class="cap sm" x="480" y="395">value · 8 bytes</text>
+    <text class="cap sm" x="960" y="395">type_info</text>
+    <text class="cap sm" x="1280" y="395">u2</text>
+    <rect class="hot" x="160" y="420" width="640" height="110" rx="10"/>
+    <text class="dark-t mono" x="480" y="475">0x4141414141414141</text>
+    <rect class="hot" x="800" y="420" width="320" height="110" rx="10"/>
+    <text class="dark-t mono" x="960" y="475">IS_OBJECT</text>
+    <rect class="cell" x="1120" y="420" width="320" height="110" rx="10"/>
+    <text class="mono dim-t" x="1280" y="475">…</text>
+    <text class="hot-t b" x="800" y="600">a fake zval: the attacker picks the type and the pointer</text>
+    <text class="cap sm" x="800" y="660">size-class bins, reused LIFO, never zeroed → layout is predictable</text>
+  </g>
+</svg>
+
+---
+
+### Destroying a fake zval
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="zval_ptr_dtor on a fake zval: refcount decrement at a chosen address, then a call through a chosen function pointer">
+  <defs>
+    <marker id="nd-dt-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF9B54"/></marker>
+  </defs>
+  <text class="cap l" x="60" y="215">fake zval</text>
+  <rect class="hot" x="60" y="250" width="440" height="80" rx="10"/>
+  <text class="dark-t mono sm" x="280" y="290">pointer of choice</text>
+  <rect class="hot" x="500" y="250" width="220" height="80" rx="10"/>
+  <text class="dark-t mono sm" x="610" y="290">IS_OBJECT</text>
+  <rect class="cell" x="720" y="250" width="140" height="80" rx="10"/>
+  <text class="dim-t mono sm" x="790" y="290">…</text>
+  <g class="fragment current-visible" data-fragment-index="1"><rect class="hl" x="500" y="250" width="220" height="80" rx="10"/></g>
+  <g class="fragment" data-fragment-index="2">
+    <path class="line hot-l" d="M300,245 L988,105" marker-end="url(#nd-dt-ah)"/>
+    <text class="cap l" x="1000" y="40">memory the attacker chose</text>
+    <rect class="box" x="1000" y="70" width="300" height="60" rx="8"/><text class="mono sm" x="1150" y="100">refcount</text>
+    <rect class="box" x="1000" y="135" width="300" height="60" rx="8"/><text class="mono sm" x="1150" y="165">type info</text>
+    <rect class="box" x="1000" y="200" width="300" height="50" rx="8"/><text class="mono sm" x="1150" y="225">…</text>
+    <rect class="box" x="1000" y="255" width="300" height="60" rx="8"/><text class="mono sm" x="1150" y="285">handlers</text>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="2">
+    <rect class="hl" x="1000" y="70" width="300" height="60" rx="8"/>
+    <text class="hot-t b" x="800" y="390">refcount − 1: a decrement at an address you choose</text>
+  </g>
+  <g class="fragment" data-fragment-index="3">
+    <rect class="hl" x="1000" y="255" width="300" height="60" rx="8"/>
+    <path class="line hot-l" d="M1300,285 L1352,245" marker-end="url(#nd-dt-ah)"/>
+    <text class="cap" x="1460" y="125">handler table</text>
+    <rect class="box" x="1360" y="150" width="200" height="60" rx="8"/><text class="mono sm" x="1460" y="180">…</text>
+    <rect class="hot" x="1360" y="215" width="200" height="60" rx="8"/><text class="dark-t mono sm" x="1460" y="245">free_obj</text>
+    <rect class="box" x="1360" y="280" width="200" height="50" rx="8"/><text class="mono sm" x="1460" y="305">…</text>
+    <text class="hot-t b" x="800" y="390">refcount hits 0: a call through a pointer you choose</text>
+  </g>
+  <rect class="codebg" x="60" y="430" width="1480" height="330" rx="14"/>
+  <g class="fragment current-visible" data-fragment-index="1"><rect class="codehl" x="70" y="516" width="1460" height="44" rx="6"/></g>
+  <g class="fragment current-visible" data-fragment-index="2"><rect class="codehl" x="70" y="564" width="1460" height="92" rx="6"/></g>
+  <g class="fragment" data-fragment-index="3"><rect class="codehl" x="70" y="660" width="1460" height="44" rx="6"/></g>
+  <text class="mono l cap" x="90" y="490">/* zval_ptr_dtor(zv), simplified */</text>
+  <text class="mono l" x="90" y="538">if (Z_REFCOUNTED_P(zv)) {</text>
+  <text class="mono l cap" x="920" y="538">// the type says so</text>
+  <text class="mono l" x="90" y="586">    ref = Z_COUNTED_P(zv);</text>
+  <text class="mono l cap" x="920" y="586">// the pointer</text>
+  <text class="mono l" x="90" y="634">    if (GC_DELREF(ref) == 0)</text>
+  <text class="mono l cap" x="920" y="634">// decrement *ref</text>
+  <text class="mono l" x="90" y="682">        rc_dtor_func(ref);</text>
+  <text class="mono l cap" x="920" y="682">// calls handlers-&gt;free_obj()</text>
+  <text class="mono l" x="90" y="730">}</text>
+</svg>
+
+---
+
+### Putting it together
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="Simplified mod_php exploit over three requests: stale pointer, address leak via session cookie, fake zval for code execution">
+  <defs>
+    <marker id="nd-ex-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8892BF"/></marker>
+    <marker id="nd-ex-ah-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF9B54"/></marker>
+  </defs>
+  <g>
+    <rect class="card" x="40" y="30" width="480" height="610" rx="28"/>
+    <text class="b" x="280" y="75">request 1</text>
+    <rect class="box" x="70" y="110" width="420" height="120" rx="12"/>
+    <text class="md" x="280" y="152">memory_limit hit</text><text class="md" x="280" y="190">during startup</text>
+    <path class="line" d="M280,230 L280,262" marker-end="url(#nd-ex-ah)"/>
+    <rect class="box" x="70" y="270" width="420" height="120" rx="12"/>
+    <text class="md" x="280" y="312"><tspan class="mono">longjmp()</tspan>: request</text><text class="md" x="280" y="350">heap freed</text>
+    <path class="line" d="M280,390 L280,422" marker-end="url(#nd-ex-ah)"/>
+    <rect class="hot" x="70" y="430" width="420" height="120" rx="12"/>
+    <text class="dark-t md" x="280" y="472"><tspan class="mono">PS(id)</tspan> still points</text><text class="dark-t md" x="280" y="510">into freed memory</text>
+  </g>
+  <g class="fragment" data-fragment-index="2">
+    <path class="line hot-l" d="M522,335 L552,335" marker-end="url(#nd-ex-ah-hot)"/>
+    <rect class="card" x="560" y="30" width="480" height="610" rx="28"/>
+    <text class="b" x="800" y="75">request 2</text>
+    <rect class="box" x="590" y="110" width="420" height="120" rx="12"/>
+    <text class="md" x="800" y="152">attacker data</text><text class="md" x="800" y="190">refills that memory</text>
+    <path class="line" d="M800,230 L800,262" marker-end="url(#nd-ex-ah)"/>
+    <rect class="box" x="590" y="270" width="420" height="120" rx="12"/>
+    <text class="mono md" x="800" y="312">Set-Cookie:</text><text class="mono md" x="800" y="350">PHPSESSID=&lt;stale bytes&gt;</text>
+    <path class="line" d="M800,390 L800,422" marker-end="url(#nd-ex-ah)"/>
+    <rect class="hot" x="590" y="430" width="420" height="120" rx="12"/>
+    <text class="dark-t md" x="800" y="472">heap addresses leak</text><text class="dark-t md" x="800" y="510">→ ASLR defeated</text>
+  </g>
+  <g class="fragment" data-fragment-index="3">
+    <path class="line hot-l" d="M1042,335 L1072,335" marker-end="url(#nd-ex-ah-hot)"/>
+    <rect class="card" x="1080" y="30" width="480" height="610" rx="28"/>
+    <text class="b" x="1320" y="75">request 3 …</text>
+    <rect class="box" x="1110" y="110" width="420" height="120" rx="12"/>
+    <text class="md" x="1320" y="152">spray a fake zval</text><text class="md" x="1320" y="190">at a leaked address</text>
+    <path class="line" d="M1320,230 L1320,262" marker-end="url(#nd-ex-ah)"/>
+    <rect class="box" x="1110" y="270" width="420" height="120" rx="12"/>
+    <text class="md" x="1320" y="312">OOM mid-fill</text><text class="md" x="1320" y="350">shutdown destroys it</text>
+    <path class="line" d="M1320,390 L1320,422" marker-end="url(#nd-ex-ah)"/>
+    <rect class="hot" x="1110" y="430" width="420" height="120" rx="12"/>
+    <text class="dark-t md" x="1320" y="472">refcount − 1 there</text><text class="dark-t md" x="1320" y="510">→ … → code execution</text>
+  </g>
+  <text class="cap sm" x="800" y="700">simplified, mod_php · full chain: calif.io/php2shell</text>
+</svg>
+
+---
+
+### Easy fix: skip shutdown?!
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="Keeping longjmp but skipping shutdown avoids touching half-built state, but leaks memory and resources, leading to DoS">
+  <defs>
+    <marker id="nd-a1-ah-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF9B54"/></marker>
+  </defs>
+  <rect class="box" x="60"  y="40"  width="560" height="64" rx="10"/><text class="mono sm" x="340" y="72">zend_try { … }</text>
+  <rect class="box" x="100" y="120" width="560" height="64" rx="10"/><text class="mono sm" x="380" y="152">rfc1867_post_handler()</text>
+  <rect class="box" x="140" y="200" width="560" height="64" rx="10"/><text class="mono sm" x="420" y="232">php_register_variable_ex()</text>
+  <rect class="box" x="180" y="280" width="560" height="64" rx="10"/><text class="mono sm" x="460" y="312">zend_hash_update()</text>
+  <rect class="box" x="220" y="360" width="560" height="64" rx="10"/><text class="mono sm" x="500" y="392">emalloc()</text>
+  <rect class="dim" x="95" y="115" width="700" height="314"/>
+  <rect class="hl" x="220" y="360" width="560" height="64" rx="10"/>
+  <path class="line hot-l fat" d="M785,392 C980,330 920,50 630,72" marker-end="url(#nd-a1-ah-hot)"/>
+  <text class="hot-t b mono l" x="960" y="230">longjmp()</text>
+  <rect class="box" x="1150" y="40" width="400" height="100" rx="12"/>
+  <text x="1350" y="90">request shutdown</text>
+  <g class="fragment" data-fragment-index="1">
+    <rect class="dim" x="1145" y="35" width="410" height="110" rx="12"/>
+    <rect class="hl" x="1150" y="40" width="400" height="100" rx="12" stroke-dasharray="14 10"/>
+    <text class="hot-t b" x="1350" y="185">✗ skipped</text>
+    <text class="sm" x="1350" y="230">half-built state is never touched</text>
+  </g>
+  <g class="fragment" data-fragment-index="2">
+    <rect class="band" x="30" y="470" width="1540" height="290" rx="24"/>
+    <text class="cap l" x="55" y="500">one worker, many requests</text>
+    <rect class="hot" x="120" y="645" width="140" height="50" rx="8"/>
+    <rect class="hot" x="320" y="595" width="140" height="100" rx="8"/>
+    <rect class="hot" x="520" y="545" width="140" height="150" rx="8"/>
+    <rect class="hot" x="720" y="495" width="140" height="200" rx="8"/>
+    <text class="cap sm" x="190" y="722">req 1</text><text class="cap sm" x="390" y="722">req 2</text>
+    <text class="cap sm" x="590" y="722">req 3</text><text class="cap sm" x="790" y="722">…</text>
+    <text class="l" x="1000" y="560">leaked <tspan class="b">system</tspan> memory, file handles,</text>
+    <text class="l" x="1000" y="605">locks, connections, …</text>
+    <text class="hot-t b l" x="1000" y="680">→ worker runs dry: DoS</text>
+  </g>
+</svg>
+
+---
+
+### Alternative: just kill the process?!
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="Exiting on OOM lets the OS clean up; fine for NTS, kills every request in ZTS, and even in NTS skips the graceful shutdown that releases external resources">
+  <defs>
+    <marker id="nd-ex2-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8892BF"/></marker>
+  </defs>
+  <rect class="box" x="60" y="40" width="330" height="100" rx="12"/>
+  <text class="mono sm" x="225" y="72">memory_limit</text><text class="sm" x="225" y="110">exceeded</text>
+  <path class="line" d="M390,90 L442,90" marker-end="url(#nd-ex2-ah)"/>
+  <rect class="box" x="450" y="40" width="330" height="100" rx="12"/>
+  <rect class="hl" x="450" y="40" width="330" height="100" rx="12"/>
+  <text class="mono" x="615" y="90">_exit()</text>
+  <path class="line" d="M780,90 L832,90" marker-end="url(#nd-ex2-ah)"/>
+  <rect class="box" x="840" y="40" width="720" height="100" rx="12"/>
+  <text class="sm" x="1200" y="72">the OS reclaims memory, file descriptors</text><text class="sm" x="1200" y="110">no half-built state is ever read</text>
+  <g class="fragment" data-fragment-index="1">
+    <rect class="card" x="40" y="180" width="740" height="330" rx="28"/>
+    <text class="cap l" x="70" y="220">NTS · one request per process</text>
+    <text class="cap sm l" x="70" y="255">PHP-FPM, prefork Apache, CLI</text>
+    <rect class="hot" x="80" y="290" width="660" height="80" rx="12"/><text class="dark-t sm" x="410" y="330">attacker request</text>
+    <text class="b" x="410" y="440">✓ only this request dies</text>
+  </g>
+  <g class="fragment" data-fragment-index="2">
+    <rect class="card" x="820" y="180" width="740" height="330" rx="28"/>
+    <text class="cap l" x="850" y="220">ZTS · threads share one process</text>
+    <text class="cap sm l" x="850" y="255">FrankenPHP, threaded Apache</text>
+    <rect class="hot" x="860" y="285" width="320" height="65" rx="12"/><text class="dark-t sm" x="1020" y="317">attacker request</text>
+    <rect class="box" x="1200" y="285" width="320" height="65" rx="12"/><text class="sm" x="1360" y="317">request</text>
+    <rect class="box" x="860" y="365" width="320" height="65" rx="12"/><text class="sm" x="1020" y="397">request</text>
+    <rect class="box" x="1200" y="365" width="320" height="65" rx="12"/><text class="sm" x="1360" y="397">request</text>
+    <text class="hot-t b" x="1190" y="470">✗ every request dies</text>
+  </g>
+  <g class="fragment" data-fragment-index="3">
+    <rect class="band" x="30" y="545" width="1540" height="180" rx="24"/>
+    <text class="cap l" x="55" y="577">even in NTS: graceful shutdown often necessary</text>
+    <rect class="box" x="55"   y="610" width="355" height="80" rx="12"/><text class="sm" x="232"  y="650">uploaded temp files</text>
+    <rect class="box" x="430"  y="610" width="355" height="80" rx="12"/><text class="sm" x="607"  y="650">lock files, remote locks</text>
+    <rect class="box" x="805"  y="610" width="355" height="80" rx="12"/><text class="sm" x="982"  y="650">unflushed logs, output</text>
+    <rect class="box" x="1180" y="610" width="365" height="80" rx="12"/><text class="sm" x="1362" y="650">shutdown functions</text>
+  </g>
+  <g class="fragment" data-fragment-index="4">
+    <text class="hot-t b" x="800" y="755">don't jump, don't kill the process: unwind to a normal shutdown</text>
+  </g>
+</svg>
+
+---
+
+### The actual fix
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="Soft memory_limit defers the error to the next VM interrupt check and unwinds normally; a hard limit kills the process">
+  <text class="cap l" x="60" y="40">request memory</text>
+  <rect class="box" x="60" y="70" width="1000" height="80" rx="10"/>
+  <text x="560" y="110">normal</text>
+  <rect class="stale" x="1060" y="70" width="300" height="80"/>
+  <text class="hot-t b" x="1210" y="110">+100 %</text>
+  <rect class="hot" x="1360" y="70" width="180" height="80" rx="10"/>
+  <text class="dark-t mono" x="1450" y="110">_exit()</text>
+  <text class="mono sm" x="1060" y="185">memory_limit</text>
+  <text class="mono sm" x="1360" y="185">hard limit</text>
+  <g class="fragment" data-fragment-index="1">
+    <text class="cap l" x="60" y="290">over <tspan class="mono">memory_limit</tspan></text>
+    <rect class="box" x="60"   y="320" width="460" height="120" rx="12"/>
+    <text class="sm" x="290" y="360">note it,</text><text class="sm" x="290" y="400">keep running</text>
+    <path class="line" d="M520,380 L562,380" marker-end="url(#nd-fx-ah)"/>
+    <rect class="box" x="570"  y="320" width="460" height="120" rx="12"/>
+    <text class="sm" x="800" y="360">next VM interrupt check</text><text class="sm" x="800" y="400">like <tspan class="mono">max_execution_time</tspan></text>
+    <path class="line" d="M1030,380 L1072,380" marker-end="url(#nd-fx-ah)"/>
+    <rect class="box" x="1080" y="320" width="460" height="120" rx="12"/>
+    <rect class="hl"  x="1080" y="320" width="460" height="120" rx="12"/>
+    <text class="mono sm" x="1310" y="360">UnwindExit</text><text class="sm" x="1310" y="400">like PHP's <tspan class="mono">exit()</tspan></text>
+    <text class="b" x="800" y="500">every frame finishes, shutdown runs on consistent state</text>
+  </g>
+  <g class="fragment" data-fragment-index="2">
+    <text class="hot-t sm" x="800" y="620">memory keeps growing unbounded?</text>
+    <text class="hot-t sm" x="800" y="665">hard limit (default: 2 × <tspan class="mono">memory_limit</tspan>, configurable): <tspan class="mono">_exit()</tspan> the process</text>
+  </g>
+  <defs>
+    <marker id="nd-fx-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8892BF"/></marker>
+  </defs>
+</svg>
+
+---
+
+### ZTS and the hard limit
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="In ZTS, exit() at the hard limit kills every thread's request; fallible allocations on request-input paths avoid reaching it">
+  <defs>
+    <marker id="nd-zts-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8892BF"/></marker>
+    <marker id="nd-zts-ah-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF9B54"/></marker>
+  </defs>
+  <rect class="band" x="40" y="40" width="1520" height="450" rx="24"/>
+  <text class="cap l" x="65" y="72">one PHP process, ZTS (e.g. FrankenPHP, threaded Apache)</text>
+  <text class="cap sm l" x="70" y="145">thread 1</text>
+  <text class="cap sm l" x="70" y="235">thread 2</text>
+  <text class="cap sm l" x="70" y="325">thread 3</text>
+  <text class="cap sm l" x="70" y="415">thread 4</text>
+  <rect class="hot" x="220" y="110" width="380" height="70" rx="12"/><text class="dark-t sm" x="410" y="145">attacker request</text>
+  <rect class="box" x="260" y="200" width="500" height="70" rx="12"/><text class="sm" x="510" y="235">request</text>
+  <rect class="box" x="820" y="200" width="400" height="70" rx="12"/><text class="sm" x="1020" y="235">request</text>
+  <rect class="box" x="220" y="290" width="700" height="70" rx="12"/><text class="sm" x="570" y="325">request</text>
+  <rect class="box" x="400" y="380" width="450" height="70" rx="12"/><text class="sm" x="625" y="415">request</text>
+  <rect class="box" x="900" y="380" width="500" height="70" rx="12"/><text class="sm" x="1150" y="415">request</text>
+  <g class="fragment" data-fragment-index="1">
+    <path class="line hot-l" d="M600,145 L692,145" marker-end="url(#nd-zts-ah-hot)"/>
+    <rect class="hot" x="700" y="110" width="420" height="70" rx="12"/><text class="dark-t sm" x="910" y="145">hard limit → <tspan class="mono">_exit()</tspan></text>
+  </g>
+  <g class="fragment" data-fragment-index="2">
+    <rect class="dim" x="45" y="95" width="1510" height="390"/>
+    <text class="hot-t b big" x="800" y="525">whole process exits: every request dies</text>
+  </g>
+  <g class="fragment" data-fragment-index="3" transform="translate(0,25)">
+    <rect class="box" x="60" y="560" width="460" height="130" rx="12"/>
+    <text class="mono sm" x="290" y="605">str_repeat(), …</text><text class="sm" x="290" y="650">fed with request input</text>
+    <path class="line" d="M520,625 L562,625" marker-end="url(#nd-zts-ah)"/>
+    <rect class="box" x="570" y="560" width="460" height="130" rx="12"/>
+    <text class="sm" x="800" y="605">fallible allocation</text><text class="sm" x="800" y="650">fails, returns an error</text>
+    <path class="line" d="M1030,625 L1072,625" marker-end="url(#nd-zts-ah)"/>
+    <rect class="box" x="1080" y="560" width="460" height="130" rx="12"/>
+    <rect class="hl"  x="1080" y="560" width="460" height="130" rx="12"/>
+    <text class="sm" x="1310" y="605">normal error,</text><text class="sm" x="1310" y="650">only this request</text>
+    <text class="cap sm" x="800" y="740">audited: common paths where request input reaches the standard library</text>
+  </g>
+</svg>
+
+---
+
+### Stale global state
+
+<svg class="nd" viewBox="0 0 1600 780" role="img" aria-label="OOM during request startup leaves request globals half-initialized; fix: reset them consistently at init and teardown">
+  <rect class="group" x="280" y="30" width="1040" height="140" rx="20"/>
+  <rect class="box" x="300" y="50" width="320" height="100" rx="12"/>
+  <text x="460" y="82">start</text><text class="mono sm" x="460" y="122">RINIT</text>
+  <rect class="box" x="640" y="50" width="320" height="100" rx="12"/>
+  <text x="800" y="82">run</text><text class="mono sm" x="800" y="122">script</text>
+  <rect class="box" x="980" y="50" width="320" height="100" rx="12"/>
+  <text x="1140" y="82">end</text><text class="mono sm" x="1140" y="122">RSHUTDOWN</text>
+  <rect class="band" x="30" y="230" width="1540" height="290" rx="24"/>
+  <text class="cap l" x="55" y="262">request globals</text>
+  <rect class="box" x="80"   y="300" width="440" height="80" rx="12"/><text class="mono sm" x="300"  y="340">PS(id)</text>
+  <rect class="box" x="580"  y="300" width="440" height="80" rx="12"/><text class="mono sm" x="800"  y="340">SG(request_info)</text>
+  <rect class="box" x="1080" y="300" width="440" height="80" rx="12"/><text class="mono sm" x="1300" y="340">PG(http_globals)</text>
+  <rect class="box" x="80"   y="410" width="440" height="80" rx="12"/><text class="mono sm" x="300"  y="450">EG(…)</text>
+  <rect class="box" x="580"  y="410" width="440" height="80" rx="12"/><text class="mono sm" x="800"  y="450">SAPI state</text>
+  <rect class="box" x="1080" y="410" width="440" height="80" rx="12"/><text class="mono sm" x="1300" y="450">extension globals</text>
+  <g class="fragment" data-fragment-index="1">
+    <rect class="hl" x="300" y="50" width="320" height="100" rx="12"/>
+    <text class="hot-t b" x="460" y="200">OOM here</text>
+    <rect class="hot" x="80"   y="300" width="440" height="80" rx="12"/><text class="dark-t mono sm" x="300"  y="340">PS(id)</text>
+    <rect class="hot" x="580"  y="300" width="440" height="80" rx="12"/><text class="dark-t mono sm" x="800"  y="340">SG(request_info)</text>
+    <rect class="hot" x="1080" y="410" width="440" height="80" rx="12"/><text class="dark-t mono sm" x="1300" y="450">extension globals</text>
+  </g>
+  <g class="fragment current-visible" data-fragment-index="1"><text class="hot-t b" x="800" y="590">half set, or still pointing into the last request</text></g>
+  <g class="fragment" data-fragment-index="2">
+    <rect x="40" y="290" width="1520" height="210" fill="#191919"/>
+    <rect class="box" x="80"   y="300" width="440" height="80" rx="12"/><text class="mono sm" x="300"  y="340">✓ PS(id)</text>
+    <rect class="box" x="580"  y="300" width="440" height="80" rx="12"/><text class="mono sm" x="800"  y="340">✓ SG(request_info)</text>
+    <rect class="box" x="1080" y="300" width="440" height="80" rx="12"/><text class="mono sm" x="1300" y="340">✓ PG(http_globals)</text>
+    <rect class="box" x="80"   y="410" width="440" height="80" rx="12"/><text class="mono sm" x="300"  y="450">✓ EG(…)</text>
+    <rect class="box" x="580"  y="410" width="440" height="80" rx="12"/><text class="mono sm" x="800"  y="450">✓ SAPI state</text>
+    <rect class="box" x="1080" y="410" width="440" height="80" rx="12"/><text class="mono sm" x="1300" y="450">✓ extension globals</text>
+    <text class="b" x="800" y="680">fix: audit every init / teardown path,</text>
+    <text class="b" x="800" y="730">clear request globals consistently</text>
+  </g>
+</svg>
+
+---
+
+### The patch
+
+<svg class="nd" viewBox="0 0 1600 800" role="img" aria-label="The patch: a fallible allocation API so request input fails softly instead of reaching the _exit() hard limit; every call site, across the engine, extensions and request parsing, needs an error path and a test">
+  <text class="cap l" x="60" y="30">389 files · +10,759 / −988 lines</text>
+  <rect class="used" x="60" y="55" width="918" height="70" rx="10"/>
+  <text class="dark-t" x="519" y="90">tests · 6.7k</text>
+  <rect class="box" x="978" y="55" width="562" height="70" rx="10"/>
+  <text x="1259" y="90">code · 4.1k</text>
+  <g class="fragment" data-fragment-index="1">
+    <text class="cap l" x="60" y="180">fallible allocation: <tspan class="mono">femalloc()</tspan>, <tspan class="mono">ferealloc()</tspan>, <tspan class="mono">zend_string_falloc()</tspan>, …</text>
+    <text class="cap sm l" x="60" y="220">over <tspan class="mono">memory_limit</tspan>: return NULL, OOM pending, instead of growing toward <tspan class="mono">_exit()</tspan></text>
+    <rect class="codebg" x="60" y="250" width="1480" height="245" rx="14"/>
+    <text class="mono sm l cap" x="90" y="282">/* ext/standard/string.c: str_repeat() */</text>
+    <text class="mono sm l dim-t" x="90" y="325">- result = zend_string_safe_alloc(len, mult, 0, 0);</text>
+    <rect class="codehl" x="70" y="347" width="1460" height="136" rx="6"/>
+    <text class="mono sm l" x="90" y="370">+ result = zend_string_safe_falloc(len, mult, 0, false, /* fallible */ true);</text>
+    <text class="mono sm l" x="90" y="415">+ if (UNEXPECTED(!result))</text>
+    <text class="mono sm l" x="90" y="460">+     RETURN_OOM();</text>
+    <text class="mono sm l cap" x="900" y="460">// back to the VM, which unwinds</text>
+  </g>
+  <g class="fragment" data-fragment-index="2">
+    <text class="l" x="60" y="540">“We have to fix every possible entry point. If we miss one, it's a problem.”</text>
+    <text class="cap sm l" x="60" y="580">every allocation that request input can grow needs this</text>
+    <text class="cap sm l" x="60" y="624">engine</text>
+    <rect class="box" x="60" y="646" width="186" height="54" rx="27"/><text class="mono sm" x="153" y="673">zend_string</text>
+    <rect class="box" x="256" y="646" width="158" height="54" rx="27"/><text class="mono sm" x="335" y="673">zend_hash</text>
+    <rect class="box" x="424" y="646" width="158" height="54" rx="27"/><text class="mono sm" x="503" y="673">smart_str</text>
+    <text class="cap sm l" x="622" y="624">extensions</text>
+    <rect class="box" x="622" y="646" width="143" height="54" rx="27"/><text class="mono sm" x="693.5" y="673">standard</text>
+    <rect class="box" x="775" y="646" width="143" height="54" rx="27"/><text class="mono sm" x="846.5" y="673">mbstring</text>
+    <rect class="box" x="928" y="646" width="86" height="54" rx="27"/><text class="mono sm" x="971" y="673">pcre</text>
+    <rect class="box" x="1024" y="646" width="86" height="54" rx="27"/><text class="mono sm" x="1067" y="673">json</text>
+    <rect class="box" x="1120" y="646" width="129" height="54" rx="27"/><text class="mono sm" x="1184.5" y="673">session</text>
+    <rect class="cell" x="1259" y="646" width="56" height="54" rx="27"/><text class="mono sm" x="1287" y="673">…</text>
+    <text class="cap sm l" x="1355" y="624">request parsing</text>
+    <rect class="box" x="1355" y="646" width="129" height="54" rx="27"/><text class="mono sm" x="1419.5" y="673">rfc1867</text>
+  </g>
+  <g class="fragment" data-fragment-index="3">
+    <text class="cap sm l" x="60" y="738">271 test files: software fault injection to fail at chosen allocation points</text>
+    <text class="sm l" x="60" y="778">agentic reviews reinforced confidence · good tests let distros backport with confidence</text>
+  </g>
+</svg>
 
 ---
 
@@ -244,18 +898,6 @@ The people behind the fix <!-- .element: style="text-align: center;" -->
 <td><a href="https://github.com/bukka">github.com/bukka</a></td>
 </tr>
 </table>
-
----
-
-### Find and fix every vector
-
-TODO: Move to Nora's part of the slides
-
-<blockquote>We have to fix every possible entry point. <br/>If we miss one, it's a problem.</blockquote>
-
-Agentic reviews reinforced confidence.
-
-Good tests helped distros build and backport with confidence.
 
 ---
 
