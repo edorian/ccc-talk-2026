@@ -16,8 +16,8 @@ Nora Dossche <!-- .element: style="text-align: center" -->
 
 Nora <!-- .element: class="fragment" -->
 
-- TODO <!-- .element: class="fragment" -->
-- TODO <!-- .element: class="fragment" -->
+- PhD student at Ghent University in SAST <!-- .element: class="fragment" -->
+- Volunteer PHP core maintainer <!-- .element: class="fragment" -->
 
 Volker <!-- .element: class="fragment" -->
 
