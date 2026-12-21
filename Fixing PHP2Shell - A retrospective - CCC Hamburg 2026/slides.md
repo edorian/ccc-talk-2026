@@ -114,7 +114,7 @@ PHP is released once every 4 weeks.
 
 Since 2020, ~40% of releases included a security fix.
 
-None of them requiring coordination on this scale.
+None of them required coordination on this scale.
 
 We haven't had much practice. <!-- .element: class="fragment" -->
 
@@ -151,7 +151,7 @@ Meanwhile: Tons of concrete work and things to fix from the audit and other repo
 
 ### The rise of agentic security research
 
-2025 we saw a steep rise of low quality "slop" security reporting
+In 2025 we saw a steep rise of low-quality "slop" security reporting
 
 To help open source, in  March 2026 the Linux Foundation announced a grant to strengthen open source security
 
@@ -203,7 +203,7 @@ Ryan at Calif, familiar with PHP, leveraging LLMs, begins his work. <!-- .elemen
 <li class="fragment"><strong>July 30</strong><br/> Calif audits PHP under OpenAI's "Patch the Planet".</li>
 <li class="fragment"><strong>August 11</strong><br /> Calif reports an unconditional RCE.</li>
 <li class="fragment">OpenAI shares more related findings. Triage begins.</li>
-<li class="fragment"><strong>August 24</strong><br/>Wiz reports new vectors to the same underlying issue.</li>
+<li class="fragment"><strong>August 24</strong><br/>Wiz reports new vectors for the same underlying issue.</li>
 </ul>
 
 ---
@@ -1021,7 +1021,7 @@ So we prepared.
 <li class="fragment"><strong>19:30 UTC</strong> Announcement: release tomorrow.</li>
 </ul>
 
-<blockquote class="fragment">A good balance of informing defenders while not giving attackers too much time to develop exploits.</blockquote>
+<blockquote class="fragment">A good balance between informing defenders and not giving attackers too much time to develop exploits.</blockquote>
 
 ---
 
@@ -1029,7 +1029,7 @@ So we prepared.
 
 Release <!-- .element: style="text-align: center" -->
 
-<blockquote class="fragment">Through the work up to that point we were well-prepared, had time to coordinate and the opportunity to protect users.</blockquote>
+<blockquote class="fragment">Through the work up to that point we were well prepared, had time to coordinate and the opportunity to protect users.</blockquote>
 
 ---
 
@@ -1223,7 +1223,7 @@ https://www.openwall.com/lists/musl/2026/11/05/4
 
 We got a lot of attention.
 
-Many hundred reports filed on GitHub.
+Many hundreds of reports filed on GitHub.
 
 Thousands of findings shared in other ways.
 
