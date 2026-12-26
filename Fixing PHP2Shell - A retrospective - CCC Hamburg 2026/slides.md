@@ -385,11 +385,12 @@ Nora Dossche <!-- .element: style="text-align: center" -->
   <g class="fragment current-visible" data-fragment-index="2"><text class="hot-t" x="1022" y="255">all 8 claimed before they are written</text></g>
   <g class="fragment" data-fragment-index="3">
     <rect class="used" x="1028" y="100" width="120" height="110" rx="12"/><text class="dark-t mono" x="1088" y="155">str</text>
-    <rect class="hl" x="1160" y="100" width="120" height="110" rx="12"/>
   </g>
-  <g class="fragment current-visible" data-fragment-index="3"><text class="hot-t b" x="1022" y="255">slot 4 filled · OOM while allocating for slot 5: <tspan class="mono">longjmp()</tspan></text></g>
-  <g class="fragment current-visible" data-fragment-index="4"><text class="hot-t" x="1022" y="255">request shutdown destroys all <tspan class="mono">nNumUsed</tspan> slots</text></g>
-  <g class="fragment" data-fragment-index="5">
+  <g class="fragment current-visible" data-fragment-index="3"><text class="cap" x="1022" y="255"><tspan class="mono">i = 4</tspan>: string allocated, stored in slot 4</text></g>
+  <g class="fragment" data-fragment-index="4"><rect class="hl" x="1160" y="100" width="120" height="110" rx="12"/></g>
+  <g class="fragment current-visible" data-fragment-index="4"><text class="hot-t b" x="1022" y="255"><tspan class="mono">i = 5</tspan>: OOM while allocating for slot 5: <tspan class="mono">longjmp()</tspan></text></g>
+  <g class="fragment current-visible" data-fragment-index="5"><text class="hot-t" x="1022" y="255">request shutdown destroys all <tspan class="mono">nNumUsed</tspan> slots</text></g>
+  <g class="fragment" data-fragment-index="6">
     <rect class="stale" x="1160" y="100" width="120" height="110" rx="12"/>
     <rect class="stale" x="1292" y="100" width="120" height="110" rx="12"/>
     <rect class="stale" x="1424" y="100" width="120" height="110" rx="12"/>
@@ -399,7 +400,8 @@ Nora Dossche <!-- .element: style="text-align: center" -->
   <rect class="codebg" x="60" y="300" width="1480" height="255" rx="14"/>
   <g class="fragment current-visible" data-fragment-index="1"><rect class="codehl" x="70" y="318" width="1460" height="44" rx="6"/></g>
   <g class="fragment current-visible" data-fragment-index="2"><rect class="codehl" x="70" y="364" width="1460" height="44" rx="6"/></g>
-  <g class="fragment current-visible" data-fragment-index="3"><rect class="codehl" x="70" y="456" width="1460" height="44" rx="6"/></g>
+  <g class="fragment current-visible" data-fragment-index="3"><rect class="codehl" x="70" y="456" width="1460" height="90" rx="6"/></g>
+  <g class="fragment current-visible" data-fragment-index="4"><rect class="codehl" x="70" y="456" width="1460" height="44" rx="6"/></g>
   <text class="mono l" x="90" y="340">zend_hash_extend(ht, 8, /* packed */ true);</text>
   <text class="mono l cap" x="1000" y="340">// 8 slots, not zeroed</text>
   <text class="mono l" x="90" y="386">ht-&gt;nNumUsed = 8;</text>
@@ -409,7 +411,7 @@ Nora Dossche <!-- .element: style="text-align: center" -->
   <text class="mono l cap" x="1000" y="478">// emalloc: OOM at i = 5</text>
   <text class="mono l" x="90" y="524">    ZVAL_STR(&amp;ht-&gt;arPacked[i], s); }</text>
   <text class="cap sm r" x="1520" y="524">simplified</text>
-  <g class="fragment" data-fragment-index="4">
+  <g class="fragment" data-fragment-index="5">
     <text class="cap sm l" x="60" y="590">later: request shutdown</text>
     <rect class="codebg" x="60" y="615" width="1480" height="140" rx="14"/>
     <text class="mono l" x="90" y="657">for (i = 0; i &lt; ht-&gt;nNumUsed; i++)</text>
@@ -417,8 +419,8 @@ Nora Dossche <!-- .element: style="text-align: center" -->
     <text class="mono l" x="90" y="705">    zval_ptr_dtor(&amp;ht-&gt;arPacked[i]);</text>
     <text class="mono l cap" x="1000" y="705">// i = 5: leftover bytes</text>
   </g>
-  <g class="fragment current-visible" data-fragment-index="4"><rect class="codehl" x="70" y="635" width="1460" height="44" rx="6"/></g>
-  <g class="fragment" data-fragment-index="5"><rect class="codehl" x="70" y="683" width="1460" height="44" rx="6"/></g>
+  <g class="fragment current-visible" data-fragment-index="5"><rect class="codehl" x="70" y="635" width="1460" height="44" rx="6"/></g>
+  <g class="fragment" data-fragment-index="6"><rect class="codehl" x="70" y="683" width="1460" height="44" rx="6"/></g>
 </svg>
 
 ---
